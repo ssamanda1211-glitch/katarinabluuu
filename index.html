@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Pejuang Nusantara — RPG Sejarah Islam</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;image-rendering:pixelated;}
+:root{
+  --bg:#0f0f1a;
+  --sky1:#1a1a3e;--sky2:#2d1b69;
+  --ground:#2d4a1e;--ground2:#1e3414;
+  --pixel:#f8f8f8;
+  --gold:#ffd700;--gold2:#ffaa00;
+  --hp-green:#00e000;--hp-red:#e00000;
+  --hp-yellow:#e0e000;
+  --dialog-bg:#000814;--dialog-border:#6060ff;
+  --hero:#4a90e2;--hero2:#2255aa;
+  --boss:#c0392b;--boss2:#7b241c;
+  --dmg:#ff4444;--heal:#44ff88;
+  --font:'Press Start 2P',monospace;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+body{font-family:var(--font);color:var(--pixel);cursor:default;user-select:none;}
+
+#game{
+  width:100%;max-width:640px;
+  margin:0 auto;
+  height:100vh;max-height:640px;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  border-left:4px solid #333;border-right:4px solid #333;
+  box-shadow:0 0 60px rgba(100,60,255,.4);
+}
+@media(min-height:641px){
+  body{display:flex;align-items:center;justify-content:center;}
+  #game{border:4px solid #333;border-radius:4px;}
+}
+
+#bg{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,#0a0a2e 0%,#1a1a5e 45%,#2d4a1e 45%,#1e3414 55%,#0d1f08 100%);
+  z-index:0;
+}
+#stars-layer{position:absolute;top:0;left:0;right:0;height:44%;z-index:1;overflow:hidden;}
+.star-px{position:absolute;background:#fff;animation:starTwinkle var(--d) ease-in-out infinite;}
+@keyframes starTwinkle{0%,100%{opacity:.2}50%{opacity:1}}
+
+#clouds{position:absolute;top:8%;left:0;width:200%;height:30%;z-index:2;animation:scrollCloud 25s linear infinite;}
+@keyframes scrollCloud{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.cloud{position:absolute;background:#3a3a7a;box-shadow:8px 0 0 #3a3a7a,-8px 0 0 #3a3a7a,0 -8px 0 #3a3a7a,0 8px 0 #3a3a7a,16px 0 0 #2a2a6a,-16px 0 0 #2a2a6a;}
+#moon{position:absolute;top:8%;right:15%;width:32px;height:32px;background:#ffe080;z-index:3;
+  box-shadow:4px 0 0 #ffe080,8px 0 0 #ffe080,0 4px 0 #ffe080,0 8px 0 #ffe080,
+  4px 4px 0 #ffe080,8px 4px 0 #ffe080,4px 8px 0 #ffe080,
+  -4px 4px 0 #ccb040,-4px 8px 0 #ccb040;
+  animation:moonGlow 3s ease-in-out infinite;}
+@keyframes moonGlow{0%,100%{box-shadow:0 0 12px #ffe08088,4px 0 0 #ffe080,8px 0 0 #ffe080,0 4px 0 #ffe080,0 8px 0 #ffe080,4px 4px 0 #ffe080,8px 4px 0 #ffe080,4px 8px 0 #ffe080,-4px 4px 0 #ccb040,-4px 8px 0 #ccb040}50%{box-shadow:0 0 28px #ffe080cc,4px 0 0 #ffe080,8px 0 0 #ffe080,0 4px 0 #ffe080,0 8px 0 #ffe080,4px 4px 0 #ffe080,8px 4px 0 #ffe080,4px 8px 0 #ffe080,-4px 4px 0 #ccb040,-4px 8px 0 #ccb040}}
+
+#ground-row{position:absolute;bottom:0;left:0;right:0;height:28%;z-index:3;
+  background:repeating-linear-gradient(90deg,#2d4a1e 0px,#2d4a1e 31px,#264018 32px,#264018 64px);
+  border-top:4px solid #5a8a30;}
+#ground-detail{position:absolute;top:0;left:0;right:0;height:8px;
+  background:repeating-linear-gradient(90deg,#5a8a30 0px,#5a8a30 15px,#3d6020 16px,#3d6020 32px);}
+
+.screen{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;}
+.screen.active{display:flex;}
+
+/* TITLE SCREEN */
+#title-screen{background:linear-gradient(180deg,#000814 0%,#0a0a3e 100%);}
+.title-logo{text-align:center;margin-bottom:24px;}
+.title-main{font-size:clamp(10px,3.5vw,18px);color:var(--gold);line-height:1.8;
+  text-shadow:3px 3px 0 #7b5c00,0 0 20px #ffd70088;
+  animation:titlePulse 2s ease-in-out infinite;}
+@keyframes titlePulse{0%,100%{text-shadow:3px 3px 0 #7b5c00,0 0 10px #ffd70044}50%{text-shadow:3px 3px 0 #7b5c00,0 0 30px #ffd700aa}}
+.title-sub{font-size:clamp(7px,2vw,9px);color:#8888ff;margin-top:12px;letter-spacing:2px;}
+.press-start{font-size:clamp(7px,2vw,9px);color:#fff;animation:blink 1s step-end infinite;margin-top:20px;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.title-credits{position:absolute;bottom:12px;font-size:6px;color:#444;letter-spacing:1px;}
+
+/* BATTLE */
+#battle-screen{background:transparent;z-index:10;justify-content:flex-start;}
+#hud{
+  position:relative;z-index:20;width:100%;
+  padding:8px 10px 6px;
+  background:rgba(0,0,0,.75);
+  border-bottom:3px solid #333;
+  display:flex;justify-content:space-between;align-items:flex-start;
+  flex-shrink:0;
+}
+.fighter-hud{width:48%;}
+.hud-name{font-size:6px;color:var(--gold);margin-bottom:5px;letter-spacing:1px;display:flex;align-items:center;gap:5px;}
+.hud-name .lv{font-size:5px;color:#aaa;}
+.hp-track{width:100%;height:8px;background:#330000;border:2px solid #666;position:relative;}
+.hp-fill{height:100%;transition:width .4s ease;background:var(--hp-green);}
+.hp-fill.yellow{background:var(--hp-yellow);}
+.hp-fill.red{background:var(--hp-red);}
+.hp-text{font-size:6px;color:#ccc;margin-top:3px;}
+.mp-track{width:100%;height:5px;background:#001133;border:2px solid #444;margin-top:3px;}
+.mp-fill{height:100%;background:#4466ff;transition:width .4s ease;}
+#score-badge{position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  font-size:7px;color:#fff;background:#111;border:2px solid var(--gold);
+  padding:4px 8px;text-align:center;white-space:nowrap;}
+
+#arena{
+  flex:1;position:relative;z-index:10;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 24px 0;overflow:hidden;
+}
+.sprite-container{display:flex;flex-direction:column;align-items:center;position:relative;}
+
+/* Hero canvas */
+#hero-canvas{
+  image-rendering:pixelated;width:64px;height:96px;
+  animation:heroIdle 0.6s steps(2) infinite;
+  margin-bottom:8px;
+}
+@keyframes heroIdle{0%{transform:translateY(0)}50%{transform:translateY(-4px)}100%{transform:translateY(0)}}
+#hero-canvas.attacking{animation:heroAttack .5s steps(3) forwards;}
+@keyframes heroAttack{
+  0%{transform:translateX(0) scaleX(1)}
+  40%{transform:translateX(80px) scaleX(1.2)}
+  70%{transform:translateX(60px) scaleX(1)}
+  100%{transform:translateX(0) scaleX(1)}
+}
+#hero-canvas.hurt{animation:heroHurt .4s steps(2) forwards;}
+@keyframes heroHurt{
+  0%{transform:translateX(0);filter:brightness(1)}
+  30%{transform:translateX(-10px);filter:brightness(3) sepia(1) hue-rotate(-20deg)}
+  60%{transform:translateX(5px);filter:brightness(1)}
+  100%{transform:translateX(0);filter:brightness(1)}
+}
+
+/* Boss canvas */
+#boss-canvas{
+  image-rendering:pixelated;width:80px;height:112px;
+  animation:bossIdle .8s steps(2) infinite;
+  transform:scaleX(-1);
+  margin-bottom:8px;
+}
+@keyframes bossIdle{0%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-5px)}100%{transform:scaleX(-1) translateY(0)}}
+#boss-canvas.attacking{animation:bossAttack .5s steps(3) forwards;}
+@keyframes bossAttack{
+  0%{transform:scaleX(-1) translateX(0)}
+  40%{transform:scaleX(-1) translateX(-80px)}
+  70%{transform:scaleX(-1) translateX(-50px)}
+  100%{transform:scaleX(-1) translateX(0)}
+}
+#boss-canvas.hurt{animation:bossHurt .4s steps(2) forwards;}
+@keyframes bossHurt{
+  0%{transform:scaleX(-1) translateX(0);filter:brightness(1)}
+  30%{transform:scaleX(-1) translateX(15px);filter:brightness(4) sepia(1) hue-rotate(200deg)}
+  100%{transform:scaleX(-1) translateX(0);filter:brightness(1)}
+}
+#boss-canvas.dying{animation:bossDie .8s steps(4) forwards;}
+@keyframes bossDie{
+  0%{transform:scaleX(-1) translateY(0) rotate(0deg);opacity:1}
+  50%{transform:scaleX(-1) translateY(-20px) rotate(-15deg);opacity:.7}
+  100%{transform:scaleX(-1) translateY(40px) rotate(-45deg);opacity:0}
+}
+
+.sprite-nametag{
+  font-size:6px;color:#fff;background:rgba(0,0,0,.7);
+  border:1px solid #555;padding:2px 6px;margin-bottom:4px;
+  text-align:center;white-space:nowrap;
+}
+.sprite-nametag.enemy{color:#ff8888;}
+.sprite-nametag.hero{color:#88aaff;}
+
+.dmg-number{
+  position:absolute;
+  font-size:14px;color:#ff4444;
+  text-shadow:2px 2px 0 #800,0 0 10px #ff0000;
+  animation:dmgFloat 1s ease forwards;
+  pointer-events:none;z-index:99;font-family:var(--font);
+  white-space:nowrap;
+}
+.dmg-number.heal{color:#44ff88;text-shadow:2px 2px 0 #008040;}
+.dmg-number.miss{color:#ffff44;font-size:10px;}
+@keyframes dmgFloat{
+  0%{transform:translateY(0) scale(.8);opacity:1}
+  50%{transform:translateY(-40px) scale(1.2);opacity:1}
+  100%{transform:translateY(-70px) scale(.9);opacity:0}
+}
+
+@keyframes screenShake{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-4px,2px)}
+  40%{transform:translate(4px,-2px)}
+  60%{transform:translate(-3px,3px)}
+  80%{transform:translate(3px,-1px)}
+}
+#game.shake{animation:screenShake .35s ease;}
+
+#atk-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:80;}
+@keyframes flashAnim{0%{opacity:.6}100%{opacity:0}}
+
+.hit-particle{
+  position:absolute;width:6px;height:6px;
+  background:var(--gold);
+  animation:particleFly var(--pd) ease forwards;
+  pointer-events:none;z-index:90;
+}
+@keyframes particleFly{
+  0%{transform:translate(0,0) scale(1);opacity:1}
+  100%{transform:translate(var(--px),var(--py)) scale(0);opacity:0}
+}
+
+#dialog-area{
+  flex-shrink:0;
+  width:100%;min-height:80px;
+  background:var(--dialog-bg);
+  border-top:4px solid var(--dialog-border);
+  border-bottom:2px solid #2233aa;
+  padding:10px 14px 8px;
+  position:relative;z-index:20;
+}
+#dialog-text{font-size:clamp(6px,1.8vw,8px);color:#fff;line-height:1.9;min-height:32px;}
+#dialog-arrow{position:absolute;bottom:8px;right:12px;color:var(--dialog-border);font-size:8px;animation:blink 0.7s step-end infinite;}
+
+#action-menu{
+  flex-shrink:0;width:100%;
+  background:rgba(0,0,8,.9);
+  border-top:3px solid #333;
+  padding:8px 10px;
+  display:flex;gap:8px;flex-wrap:wrap;
+  z-index:20;
+}
+.action-btn{
+  font-family:var(--font);font-size:clamp(6px,1.8vw,8px);
+  background:#111;color:var(--pixel);
+  border:3px solid #555;padding:8px 10px;
+  cursor:pointer;transition:all .1s;
+  flex:1;min-width:80px;text-align:center;
+}
+.action-btn:hover,.action-btn:focus{background:#2233aa;border-color:var(--gold);color:var(--gold);outline:none;}
+.action-btn:active{transform:scale(.96);}
+.action-btn:disabled{opacity:.4;cursor:default;}
+.action-btn.selected{background:#2233aa;border-color:#fff;color:#fff;}
+
+/* QUIZ PANEL */
+#quiz-panel{
+  position:absolute;inset:0;z-index:60;
+  background:rgba(0,0,10,.92);
+  display:none;flex-direction:column;
+  padding:10px;
+  overflow-y:auto;
+}
+#quiz-panel.active{display:flex;}
+.quiz-header{font-size:7px;color:var(--gold);margin-bottom:8px;letter-spacing:1px;
+  border-bottom:2px solid #333;padding-bottom:6px;display:flex;justify-content:space-between;}
+.quiz-category{font-size:6px;color:#8888ff;margin-bottom:6px;letter-spacing:1px;}
+#quiz-question{font-size:clamp(7px,2vw,9px);color:#fff;line-height:1.8;margin-bottom:12px;}
+.quiz-answers{display:flex;flex-direction:column;gap:7px;}
+.quiz-ans-btn{
+  font-family:var(--font);font-size:clamp(6px,1.7vw,8px);
+  background:#0a0a1e;color:#ccc;
+  border:2px solid #3a3a6a;padding:9px 10px;
+  cursor:pointer;text-align:left;line-height:1.6;
+  transition:all .12s;
+}
+.quiz-ans-btn:hover:not(:disabled){background:#1a1a4e;border-color:var(--gold);color:var(--gold);}
+.quiz-ans-btn.correct{background:#003800;border-color:#00cc00;color:#00ff88!important;}
+.quiz-ans-btn.wrong{background:#380000;border-color:#cc0000;color:#ff4444!important;}
+.quiz-ans-btn.reveal{background:#002800;border-color:#008800;color:#00cc66!important;}
+.quiz-timer-bar{width:100%;height:6px;background:#1a0000;border:2px solid #440000;margin-bottom:10px;}
+.quiz-timer-fill{height:100%;background:#ff4444;transition:width .25s linear;}
+.quiz-explanation{font-size:6px;color:#aaa;line-height:1.8;margin-top:10px;
+  padding:8px;background:#050510;border:1px solid #333;display:none;}
+.quiz-explanation.show{display:block;}
+
+/* SKILL PANEL */
+#skill-panel{
+  position:absolute;inset:0;z-index:55;
+  background:rgba(0,0,10,.92);
+  display:none;flex-direction:column;
+  padding:12px;
+}
+#skill-panel.active{display:flex;}
+.skill-header{font-size:7px;color:var(--gold);margin-bottom:10px;border-bottom:2px solid #333;padding-bottom:6px;}
+.skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.skill-btn{
+  font-family:var(--font);font-size:6px;
+  background:#0a0a1e;color:#aaa;
+  border:2px solid #333;padding:10px 8px;
+  cursor:pointer;text-align:center;transition:all .12s;
+}
+.skill-btn:hover:not(:disabled){background:#1a1a4e;border-color:#8888ff;color:#fff;}
+.skill-btn:disabled{opacity:.4;cursor:default;}
+.skill-btn .sk-name{color:#fff;font-size:7px;display:block;margin-bottom:4px;}
+.skill-btn .sk-dmg{color:#ff8844;display:block;margin-bottom:2px;}
+.skill-btn .sk-mp{color:#4488ff;display:block;}
+.skill-back-btn{
+  font-family:var(--font);font-size:7px;
+  background:#111;color:#aaa;
+  border:2px solid #555;padding:8px;
+  cursor:pointer;text-align:center;margin-top:auto;
+}
+.skill-back-btn:hover{background:#333;color:#fff;}
+
+/* END SCREENS */
+#victory-screen,#defeat-screen{
+  background:rgba(0,0,0,.95);
+  flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.end-title{font-size:clamp(12px,4vw,20px);margin-bottom:16px;line-height:1.6;}
+.victory-title{color:var(--gold);text-shadow:3px 3px 0 #7b5c00,0 0 30px #ffd700;}
+.defeat-title{color:#ff4444;text-shadow:3px 3px 0 #800000;}
+.end-stats{font-size:7px;color:#ccc;line-height:2.2;margin-bottom:20px;text-align:left;
+  background:#0a0a1e;border:2px solid #333;padding:12px 16px;}
+.end-stats span{color:var(--gold);}
+.end-btn{font-family:var(--font);font-size:8px;background:#111;color:var(--gold);
+  border:3px solid var(--gold);padding:10px 20px;cursor:pointer;margin:6px;
+  transition:all .15s;}
+.end-btn:hover{background:var(--gold);color:#000;}
+
+.status-icon{font-size:8px;position:absolute;top:-20px;animation:statusFloat 1.5s ease-in-out infinite;}
+@keyframes statusFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<div id="game">
+
+  <div id="bg"></div>
+  <div id="stars-layer"></div>
+  <div id="moon"></div>
+  <div id="clouds">
+    <div class="cloud" style="width:48px;height:16px;top:20%;left:5%;"></div>
+    <div class="cloud" style="width:64px;height:20px;top:35%;left:18%;"></div>
+    <div class="cloud" style="width:40px;height:14px;top:15%;left:30%;"></div>
+    <div class="cloud" style="width:56px;height:18px;top:28%;left:45%;"></div>
+    <div class="cloud" style="width:48px;height:16px;top:20%;left:55%;"></div>
+    <div class="cloud" style="width:64px;height:20px;top:35%;left:68%;"></div>
+    <div class="cloud" style="width:40px;height:14px;top:15%;left:80%;"></div>
+    <div class="cloud" style="width:56px;height:18px;top:28%;left:92%;"></div>
+  </div>
+  <div id="ground-row"><div id="ground-detail"></div></div>
+
+  <!-- TITLE SCREEN -->
+  <div class="screen active" id="title-screen">
+    <div class="title-logo">
+      <div class="title-main">☽ PEJUANG NUSANTARA ☽<br><span style="font-size:.65em;color:#aaaaff">— QUIZ SEJARAH ISLAM —</span></div>
+    </div>
+    <canvas id="title-canvas" width="128" height="96" style="display:block;margin:0 auto;image-rendering:pixelated;width:192px;height:144px;"></canvas>
+    <div class="title-sub">SUMATERA · ABAD XIII–XIX</div>
+    <div class="press-start" id="press-start-text">▶ TEKAN UNTUK MULAI ◀</div>
+    <div style="font-size:6px;color:#555;margin-top:12px;">PILIH TINGKAT SEBELUM MULAI:</div>
+    <div style="display:flex;gap:8px;margin-top:8px;justify-content:center;">
+      <button class="action-btn" id="lvl-easy" style="flex:none;font-size:6px;" onclick="selectLevel('mudah',this)">🌙MUDAH</button>
+      <button class="action-btn selected" id="lvl-med" style="flex:none;font-size:6px;" onclick="selectLevel('sedang',this)">⭐SEDANG</button>
+      <button class="action-btn" id="lvl-hard" style="flex:none;font-size:6px;" onclick="selectLevel('sulit',this)">🔥SULIT</button>
+    </div>
+    <div class="title-credits">© 2024 SEJARAH NUSANTARA QUEST · 8-BIT EDITION</div>
+  </div>
+
+  <!-- BATTLE SCREEN -->
+  <div class="screen" id="battle-screen">
+    <div id="hud">
+      <div class="fighter-hud" id="hero-hud">
+        <div class="hud-name">🧕 PAHLAWAN <span class="lv" id="hero-lv">LV.1</span></div>
+        <div class="hp-track"><div class="hp-fill" id="hero-hp-fill" style="width:100%"></div></div>
+        <div class="hp-text">HP: <span id="hero-hp-text">100</span>/<span id="hero-hp-max">100</span></div>
+        <div class="mp-track"><div class="mp-fill" id="hero-mp-fill" style="width:100%"></div></div>
+      </div>
+      <div id="score-badge">✦ <span id="score-val">0</span> PTS</div>
+      <div class="fighter-hud" id="boss-hud" style="text-align:right;">
+        <div class="hud-name" style="justify-content:flex-end;">KOMPENI <span class="lv">BOSS</span> 🔴</div>
+        <div class="hp-track"><div class="hp-fill" id="boss-hp-fill" style="width:100%;background:#c0392b;"></div></div>
+        <div class="hp-text" style="text-align:right;">HP: <span id="boss-hp-text">300</span>/<span id="boss-hp-max">300</span></div>
+        <div class="mp-track" style="background:#1a0000;"><div class="mp-fill" id="boss-mp-fill" style="width:75%;background:#aa2222;"></div></div>
+      </div>
+    </div>
+
+    <div id="arena">
+      <div class="sprite-container" id="hero-container">
+        <div class="sprite-nametag hero">AL-GHAZI</div>
+        <canvas id="hero-canvas" width="64" height="96"></canvas>
+      </div>
+      <div class="sprite-container" id="boss-container">
+        <div class="sprite-nametag enemy">VOC JENDRAL</div>
+        <canvas id="boss-canvas" width="80" height="112"></canvas>
+      </div>
+    </div>
+
+    <div id="dialog-area">
+      <div id="dialog-text">Pertempuran dimulai! Gunakan ilmu pengetahuan untuk mengalahkan penjajah!</div>
+      <div id="dialog-arrow">▼</div>
+    </div>
+
+    <div id="action-menu">
+      <button class="action-btn" id="btn-attack" onclick="startAttack()">⚔ SERANG</button>
+      <button class="action-btn" id="btn-skill" onclick="openSkillMenu()">✨ JURUS</button>
+      <button class="action-btn" id="btn-item" onclick="useItem()">🧴 ITEM</button>
+      <button class="action-btn" id="btn-guard" onclick="doGuard()">🛡 TAHAN</button>
+    </div>
+
+    <!-- QUIZ PANEL -->
+    <div id="quiz-panel">
+      <div class="quiz-header">
+        <span>⚔ SOAL KUIS — JAWAB UNTUK MENYERANG!</span>
+        <span id="quiz-q-num">1/10</span>
+      </div>
+      <div class="quiz-timer-bar"><div class="quiz-timer-fill" id="quiz-timer-fill" style="width:100%"></div></div>
+      <div class="quiz-category" id="quiz-cat"></div>
+      <div id="quiz-question"></div>
+      <div class="quiz-answers" id="quiz-answers"></div>
+      <div class="quiz-explanation" id="quiz-explanation"></div>
+    </div>
+
+    <!-- SKILL PANEL -->
+    <div id="skill-panel">
+      <div class="skill-header">✨ PILIH JURUS</div>
+      <div class="skill-grid" id="skill-grid"></div>
+      <button class="skill-back-btn" onclick="closeSkillMenu()">← KEMBALI</button>
+    </div>
+
+    <!-- FLASH EFFECT -->
+    <div id="atk-flash"></div>
+  </div>
+
+  <!-- VICTORY SCREEN -->
+  <div class="screen" id="victory-screen">
+    <div class="end-title victory-title">★ KEMENANGAN! ★</div>
+    <div style="font-size:24px;margin-bottom:12px;">🏆</div>
+    <div class="end-stats" id="victory-stats"></div>
+    <button class="end-btn" onclick="restartGame()">▶ MAIN LAGI</button>
+  </div>
+
+  <!-- DEFEAT SCREEN -->
+  <div class="screen" id="defeat-screen">
+    <div class="end-title defeat-title">✖ KEKALAHAN...</div>
+    <div style="font-size:24px;margin-bottom:12px;">💀</div>
+    <div class="end-stats" id="defeat-stats"></div>
+    <button class="end-btn" onclick="restartGame()">▶ COBA LAGI</button>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// SOAL KUIS
+// ══════════════════════════════════════════════
+const SOAL = [
+  {
+    pertanyaan:"Kerajaan Islam pertama di Nusantara adalah...",
+    pilihan:["Kerajaan Majapahit","Kerajaan Samudra Pasai","Kerajaan Sriwijaya","Kerajaan Demak"],
+    benar:1,
+    kategori:"SEJARAH KERAJAAN",
+    penjelasan:"Samudra Pasai berdiri sekitar abad ke-13 di Aceh, dikenal sebagai kerajaan Islam pertama di Nusantara."
+  },
+  {
+    pertanyaan:"Siapakah sultan pertama Kerajaan Samudra Pasai?",
+    pilihan:["Sultan Iskandar Muda","Sultan Malik as-Saleh","Sultan Agung","Sultan Baab Ullah"],
+    benar:1,
+    kategori:"TOKOH SEJARAH",
+    penjelasan:"Sultan Malik as-Saleh (Malikussaleh) adalah sultan pertama Samudra Pasai yang memerintah sekitar 1267-1297 M."
+  },
+  {
+    pertanyaan:"Mata uang yang digunakan di Kerajaan Samudera Pasai disebut...",
+    pilihan:["Gobog","Ringgit","Dirham","Rupiah"],
+    benar:3,
+    kategori:"Mata uang",
+    penjelasan:"Samudera Pasai telah mencetak uang emas yang disebut dirham sebagai alat transaksi perdagangan."
+  },
+  {
+    pertanyaan:"Penyebaran Islam di Samudera Pasai banyak dilakukan melalui",
+    pilihan:["Perdagangan dan dakwah, Penjajahan militer, Perlombaan budaya, Ekspedisi laut"],
+    benar:1,
+    kategori:"Penyebaran Islam Samudera Pasai",
+    penjelasan:"Para pedagang Muslim sekaligus menyebarkan ajaran Islam kepada masyarakat setempat."
+  },
+  {
+    pertanyaan:"Perang Padri di Sumatera Barat berlangsung pada tahun...",
+    pilihan:["1803–1838","1825–1830","1873–1904","1850–1860"],
+    benar:0,
+    kategori:"PERANG KEMERDEKAAN",
+    penjelasan:"Perang Padri (1803-1838) adalah konflik antara kaum Padri (ulama) dengan kaum adat, lalu melawan Belanda di Minangkabau."
+  },
+  {
+    pertanyaan:"Siapakah pemimpin utama kaum Padri dalam Perang Padri?",
+    pilihan:["Tuanku Imam Bonjol","Pangeran Diponegoro","Teuku Umar","Cut Nyak Dhien"],
+    benar:0,
+    kategori:"TOKOH PEJUANG",
+    penjelasan:"Tuanku Imam Bonjol (Muhammad Shahab) adalah pemimpin utama kaum Padri yang berjuang melawan Belanda."
+  },
+  {
+    pertanyaan:"Perang Aceh melawan Belanda dimulai pada tahun...",
+    pilihan:["1825","1855","1873","1900"],
+    benar:2,
+    kategori:"PERANG ACEH",
+    penjelasan:"Perang Aceh dimulai pada 1873 ketika Belanda menyerang Kesultanan Aceh, dan berlangsung hingga awal abad ke-20."
+  },
+  {
+    pertanyaan:"Pahlawan wanita Aceh yang terkenal dalam melawan penjajah Belanda adalah...",
+    pilihan:["Raden Ajeng Kartini","Cut Nyak Dhien","Dewi Sartika","Nyi Ageng Serang"],
+    benar:1,
+    kategori:"PAHLAWAN WANITA",
+    penjelasan:"Cut Nyak Dhien adalah pahlawan nasional dari Aceh yang berjuang melawan Belanda bersama suaminya Teuku Umar."
+  },
+  {
+    pertanyaan:"Setelah Malaka jatuh ke tangan Portugis tahun 1511, banyak pedagang beralih ke...",
+    pilihan:["Banten, Mataram, Aceh, Makassar"],
+    benar:3,
+    kategori:"Malaka jatuh ke tangan Portugis",
+    penjelasan:"Aceh menjadi pelabuhan alternatif yang penting setelah Malaka dikuasai Portugis."
+  },
+  {
+    pertanyaan:"Hubungan antara Samudra Pasai dan Timur Tengah terlihat dari...",
+    pilihan:["Penggunaan bahasa Belanda","Penggunaan aksara Arab dan ajaran Islam","Penggunaan huruf Latin","Sistem kasta Hindu"],
+    benar:0,
+    kategori:"HUBUNGAN",
+    penjelasan:"Pengaruh Timur Tengah tampak pada penggunaan aksara Arab, mata uang, serta perkembangan ajaran Islam di Samudra Pasai."
+  },
+  {
+    pertanyaan:"Kitab Undang-Undang Hukum dari Kerajaan Aceh yang terkenal disebut...",
+    pilihan:["Serat Centini","Hikayat Raja-Raja Pasai","Adat Makuta Alam","Negarakertagama"],
+    benar:2,
+    kategori:"BUDAYA ISLAM",
+    penjelasan:"Adat Makuta Alam adalah kitab hukum Kerajaan Aceh yang ditulis pada masa pemerintahan Sultan Iskandar Muda."
+  },
+  {
+    pertanyaan:"Catatan perjalanan yang menyebut Samudra Pasai sebagai kerajaan Islam yang maju berasal dari?",
+    pilihan:["Marco Polo dan Ibnu Battutah","Vasco da Gama dan Columbus","Cheng Ho dan Magelhaens","Raffles dan Daendels"],
+    benar:0,
+    kategori:"PERJALANAN",
+    penjelasan:"Keduanya pernah mencatat perkembangan Islam dan perdagangan di Samudra Pasai."
+  },
+  {
+    pertanyaan:"Tujuan utama Aceh menyerang Portugis di Malaka adalah...",
+    pilihan:["Menguasai tambang emas","Memperluas wilayah pertanian","Menguasai jalur perdagangan dan mengusir Portugis","Mencari daerah pemukiman baru"],
+    benar:2,
+    kategori:"ACEH MENYERANG",
+    penjelasan:"Malaka merupakan pusat perdagangan strategis yang sangat penting bagi Aceh."
+  },
+  {
+    pertanyaan:"Salah satu peninggalan penting Sultan Malik al-Saleh yang menjadi bukti keberadaan Samudra Pasai adalah...",
+    pilihan:["Benteng Indrapatra","Masjid Raya Baiturrahman","Makam Sultan Malik al-Saleh","Istana Maimun"],
+    benar:2,
+    kategori:"PENINGGALAN",
+    penjelasan:"Makam Sultan Malik al-Saleh merupakan salah satu bukti sejarah penting Kerajaan Samudra Pasai."
+  },
+  {
+    pertanyaan:"Teuku Umar adalah pahlawan dari daerah...",
+    pilihan:["Sumatera Barat","Aceh","Sulawesi","Kalimantan"],
+    benar:1,
+    kategori:"PAHLAWAN ACEH",
+    penjelasan:"Teuku Umar adalah pahlawan nasional dari Aceh yang berjuang melawan penjajah Belanda bersama istrinya Cut Nyak Dhien."
+  }
+];
+
+// ══════════════════════════════════════════════
+// SKILLS / JURUS
+// ══════════════════════════════════════════════
+const SKILLS = [
+  {nama:"Doa Petir",dmg:45,mp:20,desc:"Serangan kilat dari langit",icon:"⚡"},
+  {nama:"Takbir Akbar",dmg:35,mp:15,desc:"Teriakan semangat juang",icon:"📯"},
+  {nama:"Kitab Suci",dmg:25,mp:10,heal:15,desc:"Serang + pulihkan HP",icon:"📖"},
+  {nama:"Hujan Panah",dmg:60,mp:30,desc:"Serangan hebat, HP 50%",icon:"🏹"},
+];
+
+// ══════════════════════════════════════════════
+// GAME STATE
+// ══════════════════════════════════════════════
+let state = {
+  level:'sedang',
+  heroHp:100, heroHpMax:100,
+  heroMp:60,  heroMpMax:60,
+  bossHp:300, bossHpMax:300,
+  score:0,
+  qIndex:0,
+  correctCount:0,
+  totalAsked:0,
+  itemCount:3,
+  guarding:false,
+  busy:false,
+  timerInt:null,
+  timerSec:0
+};
+
+const LEVEL_CFG = {
+  mudah: {timerSec:30, bossDmg:12, heroAtk:30, quizBonus:120},
+  sedang:{timerSec:20, bossDmg:18, heroAtk:25, quizBonus:100},
+  sulit: {timerSec:12, bossDmg:25, heroAtk:20, quizBonus:80},
+};
+
+// ══════════════════════════════════════════════
+// PIXEL ART DRAWING
+// ══════════════════════════════════════════════
+function drawHero(ctx){
+  ctx.clearRect(0,0,64,96);
+  const p=(x,y,c,w=4,h=4)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+
+  // Head
+  p(24,4,'#f5c9a0');p(28,4,'#f5c9a0');p(32,4,'#f5c9a0');p(36,4,'#f5c9a0');
+  p(20,8,'#f5c9a0');p(24,8,'#f5c9a0');p(28,8,'#f5c9a0');p(32,8,'#f5c9a0');p(36,8,'#f5c9a0');p(40,8,'#f5c9a0');
+  p(20,12,'#f5c9a0');p(24,12,'#222');p(28,12,'#f5c9a0');p(32,12,'#f5c9a0');p(36,12,'#222');p(40,12,'#f5c9a0');
+  p(20,16,'#f5c9a0');p(24,16,'#f5c9a0');p(28,16,'#c05030');p(32,16,'#c05030');p(36,16,'#f5c9a0');p(40,16,'#f5c9a0');
+  // Turban
+  p(20,0,'#ffffff');p(24,0,'#ffffff');p(28,0,'#ffffff');p(32,0,'#ffffff');p(36,0,'#ffffff');p(40,0,'#ffffff');
+  p(16,4,'#e0e0e0');p(44,4,'#e0e0e0');
+  // Body / robe
+  p(16,20,'#2255aa');p(20,20,'#2255aa');p(24,20,'#2255aa');p(28,20,'#2255aa');p(32,20,'#2255aa');p(36,20,'#2255aa');p(40,20,'#2255aa');p(44,20,'#2255aa');
+  p(12,24,'#2255aa');p(16,24,'#2255aa');p(20,24,'#2255aa');p(24,24,'#3366cc');p(28,24,'#3366cc');p(32,24,'#2255aa');p(36,24,'#2255aa');p(40,24,'#2255aa');p(44,24,'#2255aa');p(48,24,'#2255aa');
+  p(12,28,'#2255aa');p(16,28,'#2255aa');p(20,28,'#2255aa');p(24,28,'#3366cc');p(28,28,'#3366cc');p(32,28,'#2255aa');p(36,28,'#2255aa');p(40,28,'#2255aa');p(44,28,'#2255aa');p(48,28,'#2255aa');
+  p(12,32,'#1a4499');p(16,32,'#1a4499');p(20,32,'#1a4499');p(24,32,'#2255aa');p(28,32,'#2255aa');p(32,32,'#1a4499');p(36,32,'#1a4499');p(40,32,'#1a4499');p(44,32,'#1a4499');p(48,32,'#1a4499');
+  // Belt / sash
+  p(16,36,'#ffd700');p(20,36,'#ffd700');p(24,36,'#ffd700');p(28,36,'#ffd700');p(32,36,'#ffd700');p(36,36,'#ffd700');p(40,36,'#ffd700');p(44,36,'#ffd700');
+  // Lower robe
+  p(16,40,'#1a4499');p(20,40,'#2255aa');p(24,40,'#2255aa');p(28,40,'#2255aa');p(32,40,'#2255aa');p(36,40,'#2255aa');p(40,40,'#2255aa');p(44,40,'#1a4499');
+  p(16,44,'#1a4499');p(20,44,'#2255aa');p(24,44,'#2255aa');p(28,44,'#2255aa');p(32,44,'#2255aa');p(36,44,'#2255aa');p(40,44,'#2255aa');p(44,44,'#1a4499');
+  p(16,48,'#1a4499');p(20,48,'#2255aa');p(24,48,'#2255aa');p(28,48,'#2255aa');p(32,48,'#2255aa');p(36,48,'#2255aa');p(40,48,'#2255aa');p(44,48,'#1a4499');
+  // Sword arm
+  p(48,24,'#f5c9a0');p(48,28,'#f5c9a0');p(52,28,'#aaaaaa');p(52,24,'#aaaaaa');p(56,20,'#cccccc');p(56,16,'#eeeeee');
+  // Legs
+  p(20,52,'#1a3366');p(24,52,'#1a3366');p(28,52,'#1a3366');p(32,52,'#1a3366');p(36,52,'#1a3366');p(40,52,'#1a3366');
+  p(20,56,'#1a3366');p(24,56,'#1a3366');p(36,56,'#1a3366');p(40,56,'#1a3366');
+  p(20,60,'#8B4513');p(24,60,'#8B4513');p(36,60,'#8B4513');p(40,60,'#8B4513');
+}
+
+function drawBoss(ctx){
+  ctx.clearRect(0,0,80,112);
+  const p=(x,y,c,w=4,h=4)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+
+  // Hat
+  p(28,0,'#1a1a1a');p(32,0,'#1a1a1a');p(36,0,'#1a1a1a');p(40,0,'#1a1a1a');p(44,0,'#1a1a1a');p(48,0,'#1a1a1a');
+  p(24,4,'#222');p(28,4,'#333');p(32,4,'#333');p(36,4,'#333');p(40,4,'#333');p(44,4,'#333');p(48,4,'#333');p(52,4,'#222');
+  p(20,8,'#1a1a1a');p(24,8,'#2a2a2a');p(28,8,'#2a2a2a');p(32,8,'#2a2a2a');p(36,8,'#2a2a2a');p(40,8,'#2a2a2a');p(44,8,'#2a2a2a');p(48,8,'#2a2a2a');p(52,8,'#2a2a2a');p(56,8,'#1a1a1a');
+  // Face
+  p(24,12,'#f0c898');p(28,12,'#f0c898');p(32,12,'#f0c898');p(36,12,'#f0c898');p(40,12,'#f0c898');p(44,12,'#f0c898');p(48,12,'#f0c898');p(52,12,'#f0c898');
+  p(24,16,'#f0c898');p(28,16,'#111');p(32,16,'#f0c898');p(36,16,'#f0c898');p(40,16,'#f0c898');p(44,16,'#111');p(48,16,'#f0c898');
+  p(24,20,'#f0c898');p(28,20,'#f0c898');p(32,20,'#c06030');p(36,20,'#c06030');p(40,20,'#c06030');p(44,20,'#f0c898');p(48,20,'#f0c898');
+  // Uniform body - red+gold
+  p(20,24,'#8b0000');p(24,24,'#8b0000');p(28,24,'#aa0000');p(32,24,'#aa0000');p(36,24,'#aa0000');p(40,24,'#aa0000');p(44,24,'#aa0000');p(48,24,'#8b0000');p(52,24,'#8b0000');p(56,24,'#8b0000');
+  p(20,28,'#8b0000');p(24,28,'#aa0000');p(28,28,'#aa0000');p(32,28,'#ffd700');p(36,28,'#aa0000');p(40,28,'#ffd700');p(44,28,'#aa0000');p(48,28,'#aa0000');p(52,28,'#aa0000');p(56,28,'#8b0000');
+  p(20,32,'#8b0000');p(24,32,'#aa0000');p(28,32,'#aa0000');p(32,32,'#aa0000');p(36,32,'#aa0000');p(40,32,'#aa0000');p(44,32,'#aa0000');p(48,32,'#aa0000');p(52,32,'#8b0000');
+  p(20,36,'#6b0000');p(24,36,'#8b0000');p(28,36,'#8b0000');p(32,36,'#8b0000');p(36,36,'#8b0000');p(40,36,'#8b0000');p(44,36,'#8b0000');p(48,36,'#6b0000');
+  // Belt
+  p(24,40,'#8B6914');p(28,40,'#ffd700');p(32,40,'#ffd700');p(36,40,'#ffd700');p(40,40,'#ffd700');p(44,40,'#ffd700');p(48,40,'#8B6914');
+  // Arms - musket
+  p(56,28,'#f0c898');p(60,28,'#555');p(64,24,'#555');p(64,20,'#666');p(68,16,'#666');p(68,12,'#555');
+  p(60,32,'#f0c898');
+  // Legs - dark pants
+  p(24,44,'#2a2a5a');p(28,44,'#2a2a5a');p(32,44,'#2a2a5a');p(36,44,'#2a2a5a');p(40,44,'#2a2a5a');p(44,44,'#2a2a5a');p(48,44,'#2a2a5a');
+  p(24,48,'#2a2a5a');p(28,48,'#2a2a5a');p(36,48,'#2a2a5a');p(40,48,'#2a2a5a');p(44,48,'#2a2a5a');p(48,48,'#2a2a5a');
+  p(24,52,'#222244');p(28,52,'#222244');p(36,52,'#222244');p(40,52,'#222244');p(44,52,'#222244');p(48,52,'#222244');
+  // Boots
+  p(24,56,'#3a2010');p(28,56,'#3a2010');p(36,56,'#3a2010');p(40,56,'#3a2010');p(44,56,'#3a2010');p(48,56,'#3a2010');
+  p(20,60,'#2a1808');p(24,60,'#2a1808');p(28,60,'#2a1808');p(40,60,'#2a1808');p(44,60,'#2a1808');p(48,60,'#2a1808');p(52,60,'#2a1808');
+}
+
+function drawTitleScene(ctx){
+  ctx.clearRect(0,0,128,96);
+  // Sky
+  ctx.fillStyle='#0a0a2e';ctx.fillRect(0,0,128,60);
+  // Ground
+  ctx.fillStyle='#2d4a1e';ctx.fillRect(0,60,128,36);
+  // Moon
+  ctx.fillStyle='#ffe080';ctx.fillRect(100,8,8,8);ctx.fillRect(104,4,8,8);
+  // Stars
+  ctx.fillStyle='#fff';[[10,10],[30,6],[50,12],[70,4],[90,8],[20,20],[60,18]].forEach(([x,y])=>{ctx.fillRect(x,y,2,2);});
+  // Mini hero
+  ctx.fillStyle='#2255aa';ctx.fillRect(20,36,16,24);
+  ctx.fillStyle='#f5c9a0';ctx.fillRect(24,28,8,8);
+  ctx.fillStyle='#fff';ctx.fillRect(22,24,12,6);
+  ctx.fillStyle='#aaa';ctx.fillRect(36,32,4,16);
+  // Mini mosque silhouette
+  ctx.fillStyle='#1a1a4a';
+  ctx.fillRect(80,30,30,30);
+  ctx.fillRect(88,22,14,10);
+  ctx.fillRect(93,14,4,10);
+  ctx.fillRect(93,12,4,4);
+  ctx.fillStyle='#ffd700';ctx.fillRect(94,10,2,4);
+}
+
+// ══════════════════════════════════════════════
+// STARS GENERATION
+// ══════════════════════════════════════════════
+function genStars(){
+  const layer=document.getElementById('stars-layer');
+  for(let i=0;i<50;i++){
+    const s=document.createElement('div');
+    s.className='star-px';
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()<.3?4:2}px;height:${Math.random()<.3?4:2}px;--d:${1+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    layer.appendChild(s);
+  }
+}
+
+// ══════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ══════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+// LEVEL SELECT
+// ══════════════════════════════════════════════
+function selectLevel(lv,btn){
+  state.level=lv;
+  document.querySelectorAll('#title-screen .action-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ══════════════════════════════════════════════
+// GAME INIT
+// ══════════════════════════════════════════════
+function startGame(){
+  const cfg=LEVEL_CFG[state.level];
+  const bossHp = state.level==='mudah'?200 : state.level==='sulit'?400 : 300;
+  const heroHp = state.level==='sulit'?80:100;
+
+  state.heroHp=heroHp; state.heroHpMax=heroHp;
+  state.heroMp=60; state.heroMpMax=60;
+  state.bossHp=bossHp; state.bossHpMax=bossHp;
+  state.score=0; state.qIndex=0; state.correctCount=0; state.totalAsked=0;
+  state.itemCount=3; state.guarding=false; state.busy=false;
+  state.timerInt=null;
+
+  // Shuffle soal
+  state.soalPool=[...SOAL].sort(()=>Math.random()-.5);
+
+  updateHUD();
+  showScreen('battle-screen');
+
+  // Draw sprites
+  const hCtx=document.getElementById('hero-canvas').getContext('2d');
+  const bCtx=document.getElementById('boss-canvas').getContext('2d');
+  drawHero(hCtx);
+  drawBoss(bCtx);
+
+  setDialog('Pertempuran dimulai! Gunakan ilmu pengetahuan untuk mengalahkan penjajah!');
+  enableButtons(true);
+}
+
+// ══════════════════════════════════════════════
+// HUD UPDATE
+// ══════════════════════════════════════════════
+function updateHUD(){
+  // Hero HP
+  const hpPct=state.heroHp/state.heroHpMax*100;
+  const hFill=document.getElementById('hero-hp-fill');
+  hFill.style.width=Math.max(0,hpPct)+'%';
+  hFill.className='hp-fill'+(hpPct<=25?' red':hpPct<=50?' yellow':'');
+  document.getElementById('hero-hp-text').textContent=Math.max(0,state.heroHp);
+  document.getElementById('hero-hp-max').textContent=state.heroHpMax;
+  document.getElementById('hero-mp-fill').style.width=(state.heroMp/state.heroMpMax*100)+'%';
+
+  // Boss HP
+  const bpPct=state.bossHp/state.bossHpMax*100;
+  const bFill=document.getElementById('boss-hp-fill');
+  bFill.style.width=Math.max(0,bpPct)+'%';
+  document.getElementById('boss-hp-text').textContent=Math.max(0,state.bossHp);
+  document.getElementById('boss-hp-max').textContent=state.bossHpMax;
+
+  // Score
+  document.getElementById('score-val').textContent=state.score;
+
+  // Item button label
+  document.getElementById('btn-item').textContent=`🧴 ITEM(${state.itemCount})`;
+}
+
+// ══════════════════════════════════════════════
+// DIALOG
+// ══════════════════════════════════════════════
+function setDialog(txt){
+  document.getElementById('dialog-text').textContent=txt;
+}
+
+// ══════════════════════════════════════════════
+// ENABLE/DISABLE BUTTONS
+// ══════════════════════════════════════════════
+function enableButtons(on){
+  ['btn-attack','btn-skill','btn-item','btn-guard'].forEach(id=>{
+    document.getElementById(id).disabled=!on;
+  });
+}
+
+// ══════════════════════════════════════════════
+// ATTACK — open quiz
+// ══════════════════════════════════════════════
+function startAttack(){
+  if(state.busy)return;
+  state.busy=true;
+  state.guarding=false;
+  enableButtons(false);
+  openQuiz();
+}
+
+// ══════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════
+function openQuiz(){
+  const panel=document.getElementById('quiz-panel');
+  panel.classList.add('active');
+
+  const soal=state.soalPool[state.qIndex % state.soalPool.length];
+  state.totalAsked++;
+  document.getElementById('quiz-q-num').textContent=`${state.totalAsked}`;
+  document.getElementById('quiz-cat').textContent=`📚 ${soal.kategori}`;
+  document.getElementById('quiz-question').textContent=soal.pertanyaan;
+  document.getElementById('quiz-explanation').className='quiz-explanation';
+  document.getElementById('quiz-explanation').textContent='';
+
+  // Render answers
+  const ansDiv=document.getElementById('quiz-answers');
+  ansDiv.innerHTML='';
+  soal.pilihan.forEach((p,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-ans-btn';
+    btn.textContent=`${['A','B','C','D'][i]}. ${p}`;
+    btn.onclick=()=>answerQuiz(i,soal);
+    ansDiv.appendChild(btn);
+  });
+
+  // Timer
+  const cfg=LEVEL_CFG[state.level];
+  let timeLeft=cfg.timerSec;
+  const fill=document.getElementById('quiz-timer-fill');
+  fill.style.width='100%';
+  clearInterval(state.timerInt);
+  state.timerInt=setInterval(()=>{
+    timeLeft-=.25;
+    fill.style.width=(timeLeft/cfg.timerSec*100)+'%';
+    if(timeLeft<=0){
+      clearInterval(state.timerInt);
+      answerQuiz(-1,soal); // timeout = wrong
+    }
+  },250);
+}
+
+function answerQuiz(chosen, soal){
+  clearInterval(state.timerInt);
+  const ansDiv=document.getElementById('quiz-answers');
+  const btns=ansDiv.querySelectorAll('.quiz-ans-btn');
+  btns.forEach(b=>b.disabled=true);
+
+  const correct = chosen===soal.benar;
+
+  // Highlight
+  btns.forEach((b,i)=>{
+    if(i===soal.benar) b.classList.add(chosen===-1?'reveal':'correct');
+    else if(i===chosen) b.classList.add('wrong');
+  });
+
+  // Explanation
+  const expEl=document.getElementById('quiz-explanation');
+  expEl.textContent='💡 '+soal.penjelasan;
+  expEl.classList.add('show');
+
+  setTimeout(()=>{
+    document.getElementById('quiz-panel').classList.remove('active');
+    state.qIndex++;
+    if(correct){
+      state.correctCount++;
+      doHeroAttack();
+    } else {
+      state.busy=false;
+      enableButtons(true);
+      setDialog('Jawaban salah! Penjajah masih berdiri kokoh...');
+      doBossAttack();
+    }
+  },1800);
+}
+
+// ══════════════════════════════════════════════
+// HERO ATTACKS BOSS
+// ══════════════════════════════════════════════
+function doHeroAttack(dmgOverride, healOverride, label){
+  const cfg=LEVEL_CFG[state.level];
+  const dmg=dmgOverride !== undefined ? dmgOverride : cfg.heroAtk + Math.floor(Math.random()*15);
+  const bonus=LEVEL_CFG[state.level].quizBonus;
+
+  state.bossHp=Math.max(0,state.bossHp-dmg);
+  state.score+=bonus;
+  updateHUD();
+
+  if(healOverride){
+    state.heroHp=Math.min(state.heroHpMax,state.heroHp+healOverride);
+    updateHUD();
+  }
+
+  // Animate hero
+  const hCanvas=document.getElementById('hero-canvas');
+  hCanvas.classList.add('attacking');
+  setTimeout(()=>hCanvas.classList.remove('attacking'),600);
+
+  // Boss hurt
+  setTimeout(()=>{
+    const bCanvas=document.getElementById('boss-canvas');
+    bCanvas.classList.add('hurt');
+    spawnDmgNum(dmg, false);
+    shakeScreen();
+    flashScreen();
+    if(healOverride) spawnDmgNum(healOverride, true, true);
+    setTimeout(()=>bCanvas.classList.remove('hurt'),500);
+  },300);
+
+  const msgs=['Kena! Penjajah terpukul mundur!','Ilmu mengalahkan pedang!','Takbir! Serangan tepat sasaran!','Bismillah! Telak!'];
+  setDialog(msgs[Math.floor(Math.random()*msgs.length)]+` (-${dmg} HP Boss)`);
+
+  setTimeout(()=>{
+    if(state.bossHp<=0){ endGame(true); return; }
+    doBossAttack();
+  },800);
+}
+
+// ══════════════════════════════════════════════
+// BOSS ATTACKS HERO
+// ══════════════════════════════════════════════
+function doBossAttack(){
+  const cfg=LEVEL_CFG[state.level];
+  let dmg=cfg.bossDmg+Math.floor(Math.random()*10);
+  if(state.guarding){ dmg=Math.floor(dmg*0.4); }
+
+  state.heroHp=Math.max(0,state.heroHp-dmg);
+  updateHUD();
+
+  // Animate boss
+  const bCanvas=document.getElementById('boss-canvas');
+  bCanvas.classList.add('attacking');
+  setTimeout(()=>bCanvas.classList.remove('attacking'),600);
+
+  setTimeout(()=>{
+    const hCanvas=document.getElementById('hero-canvas');
+    hCanvas.classList.add('hurt');
+    spawnDmgNum(dmg, true);
+    shakeScreen();
+    setTimeout(()=>hCanvas.classList.remove('hurt'),500);
+  },300);
+
+  const guardMsg=state.guarding?' (Serangan ditahan!)':'';
+  const msgs=['VOC menyerang balik!','Meriam Kompeni ditembakkan!','Serdadu Belanda menerjang!'];
+  setDialog(msgs[Math.floor(Math.random()*msgs.length)]+` (-${dmg} HP Al-Ghazi)${guardMsg}`);
+  state.guarding=false;
+
+  setTimeout(()=>{
+    if(state.heroHp<=0){ endGame(false); return; }
+    state.busy=false;
+    enableButtons(true);
+  },800);
+}
+
+// ══════════════════════════════════════════════
+// SKILL MENU
+// ══════════════════════════════════════════════
+function openSkillMenu(){
+  if(state.busy)return;
+  const panel=document.getElementById('skill-panel');
+  const grid=document.getElementById('skill-grid');
+  grid.innerHTML='';
+
+  SKILLS.forEach((sk,i)=>{
+    const btn=document.createElement('button');
+    btn.className='skill-btn';
+    const noMp=state.heroMp<sk.mp;
+    btn.disabled=noMp;
+    btn.innerHTML=`<span class="sk-name">${sk.icon} ${sk.nama}</span><span class="sk-dmg">DMG: ${sk.dmg}</span><span class="sk-mp">MP: ${sk.mp}${noMp?' ❌':''}</span>`;
+    btn.onclick=()=>useSkill(i);
+    grid.appendChild(btn);
+  });
+
+  panel.classList.add('active');
+}
+
+function closeSkillMenu(){
+  document.getElementById('skill-panel').classList.remove('active');
+}
+
+function useSkill(i){
+  const sk=SKILLS[i];
+  if(state.heroMp<sk.mp){ setDialog('MP tidak cukup!'); return; }
+  closeSkillMenu();
+  if(state.busy)return;
+  state.busy=true;
+  enableButtons(false);
+  state.heroMp=Math.max(0,state.heroMp-sk.mp);
+  updateHUD();
+  setDialog(`Al-Ghazi menggunakan ${sk.nama}!`);
+  doHeroAttack(sk.dmg, sk.heal||0, sk.nama);
+}
+
+// ══════════════════════════════════════════════
+// ITEM
+// ══════════════════════════════════════════════
+function useItem(){
+  if(state.busy)return;
+  if(state.itemCount<=0){ setDialog('Item habis! Tidak ada ramuan tersisa.'); return; }
+  state.busy=true;
+  enableButtons(false);
+  state.itemCount--;
+  const heal=30;
+  state.heroHp=Math.min(state.heroHpMax,state.heroHp+heal);
+  const mpHeal=15;
+  state.heroMp=Math.min(state.heroMpMax,state.heroMp+mpHeal);
+  updateHUD();
+  spawnDmgNum(heal,false,true);
+  setDialog(`Al-Ghazi meminum ramuan! +${heal} HP, +${mpHeal} MP dipulihkan.`);
+  setTimeout(()=>{
+    state.busy=false;
+    doBossAttack();
+  },600);
+}
+
+// ══════════════════════════════════════════════
+// GUARD
+// ══════════════════════════════════════════════
+function doGuard(){
+  if(state.busy)return;
+  state.busy=true;
+  enableButtons(false);
+  state.guarding=true;
+  setDialog('Al-Ghazi bertahan! Kerusakan serangan berkurang 60%!');
+  setTimeout(()=>{
+    doBossAttack();
+  },600);
+}
+
+// ══════════════════════════════════════════════
+// EFFECTS
+// ══════════════════════════════════════════════
+function spawnDmgNum(val, onHero, isHeal=false){
+  const arena=document.getElementById('arena');
+  const el=document.createElement('div');
+  el.className='dmg-number'+(isHeal?' heal':'');
+  el.textContent=(isHeal?'+':'-')+val;
+  el.style.left=(onHero?'60px':'60%');
+  el.style.top='30%';
+  arena.appendChild(el);
+  setTimeout(()=>el.remove(),1100);
+}
+
+function shakeScreen(){
+  const g=document.getElementById('game');
+  g.classList.add('shake');
+  setTimeout(()=>g.classList.remove('shake'),400);
+}
+
+function flashScreen(){
+  const f=document.getElementById('atk-flash');
+  f.style.animation='none';
+  void f.offsetWidth;
+  f.style.animation='flashAnim .3s ease forwards';
+}
+
+// ══════════════════════════════════════════════
+// END GAME
+// ══════════════════════════════════════════════
+function endGame(won){
+  clearInterval(state.timerInt);
+  state.busy=true;
+
+  if(won){
+    const bCanvas=document.getElementById('boss-canvas');
+    bCanvas.classList.add('dying');
+    setTimeout(()=>{
+      document.getElementById('victory-stats').innerHTML=
+        `Skor Akhir: <span>${state.score}</span><br>`+
+        `Jawaban Benar: <span>${state.correctCount}/${state.totalAsked}</span><br>`+
+        `Tingkat: <span>${state.level.toUpperCase()}</span><br>`+
+        `HP Tersisa: <span>${state.heroHp}/${state.heroHpMax}</span>`;
+      showScreen('victory-screen');
+    },900);
+  } else {
+    setTimeout(()=>{
+      document.getElementById('defeat-stats').innerHTML=
+        `Skor Akhir: <span>${state.score}</span><br>`+
+        `Jawaban Benar: <span>${state.correctCount}/${state.totalAsked}</span><br>`+
+        `Tingkat: <span>${state.level.toUpperCase()}</span><br>`+
+        `HP Boss Tersisa: <span>${state.bossHp}/${state.bossHpMax}</span>`;
+      showScreen('defeat-screen');
+    },600);
+  }
+}
+
+// ══════════════════════════════════════════════
+// RESTART
+// ══════════════════════════════════════════════
+function restartGame(){
+  clearInterval(state.timerInt);
+  showScreen('title-screen');
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  genStars();
+  const tCtx=document.getElementById('title-canvas').getContext('2d');
+  drawTitleScene(tCtx);
+
+  // Click/tap to start from title
+  document.getElementById('title-screen').addEventListener('click', e=>{
+    if(e.target.classList.contains('action-btn'))return;
+    startGame();
+  });
+});
+</script>
+</body>
+</html>
